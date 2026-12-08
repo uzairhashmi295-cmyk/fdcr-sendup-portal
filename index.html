@@ -454,27 +454,30 @@
         <div><strong>Class / Section:</strong> ${escapeHtml(d.class_section || "10th-C")}</div>
       `;
 
-      const subjects = [
+      const allSubjects = [
         ["English", d.eng_total, d.eng_obt],
         ["Urdu", d.urdu_total, d.urdu_obt],
         ["Mathematics", d.math_total, d.math_obt],
         ["Physics", d.phy_total, d.phy_obt],
         ["Chemistry", d.chem_total, d.chem_obt],
-        ["Computer / Biology", d.comp_bio_total, d.comp_bio_obt],
+        ["Computer Science / Biology", d.comp_bio_total, d.comp_bio_obt],
         ["Islamiat / Pak Studies", d.isl_ps_total, d.isl_ps_obt]
       ];
+
+      const activeSubjects = allSubjects.filter(([, tot, obt]) => (Number(tot) || 0) > 0 || (Number(obt) || 0) > 0);
+      const subjectsToShow = activeSubjects.length > 0 ? activeSubjects : allSubjects;
 
       let grandTotal = 0;
       let grandObt = 0;
       let anySubjectFail = false;
 
-      document.getElementById("dmc-marks-body").innerHTML = subjects.map(([name, tot, obt]) => {
+      document.getElementById("dmc-marks-body").innerHTML = subjectsToShow.map(([name, tot, obt]) => {
         const t = Number(tot) || 0;
         const o = Number(obt) || 0;
         grandTotal += t;
         grandObt += o;
         const subPct = t > 0 ? (o / t) * 100 : 0;
-        if (subPct < 33) anySubjectFail = true;
+        if (t > 0 && subPct < 33) anySubjectFail = true;
         return `
           <tr>
             <td>${escapeHtml(name)}</td>
@@ -628,6 +631,34 @@
       });
     });
 
+    function normalizeKey(header) {
+      return String(header || "")
+        .toLowerCase()
+        .replace(/^\uFEFF/, "")
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+    }
+
+    const COLUMN_ALIASES = {
+      student_id: ["student_id", "id", "roll_no", "rollno", "studentid"],
+      student_name: ["student_name", "name", "full_name", "studentname"],
+      class_section: ["class_section", "class", "section", "class_sec"],
+      eng_total: ["eng_total", "english_total", "eng_tot"],
+      eng_obt: ["eng_obt", "english_obtained", "english_obt", "eng_marks"],
+      urdu_total: ["urdu_total", "urdu_tot"],
+      urdu_obt: ["urdu_obt", "urdu_obtained", "urdu_marks"],
+      math_total: ["math_total", "maths_total", "mathematics_total"],
+      math_obt: ["math_obt", "maths_obtained", "mathematics_obtained", "math_obtained"],
+      phy_total: ["phy_total", "physics_total", "phy_tot"],
+      phy_obt: ["phy_obt", "physics_obtained", "physics_obt", "phy_marks"],
+      chem_total: ["chem_total", "chemistry_total", "chem_tot"],
+      chem_obt: ["chem_obt", "chemistry_obtained", "chemistry_obt", "chem_marks"],
+      comp_bio_total: ["comp_bio_total", "computer_science_total", "computer_total", "bio_total", "biology_total"],
+      comp_bio_obt: ["comp_bio_obt", "computer_science_obtained", "computer_obtained", "bio_obtained", "biology_obtained", "comp_bio_obtained"],
+      isl_ps_total: ["isl_ps_total", "islamiat_total", "pak_studies_total", "pakistan_studies_total"],
+      isl_ps_obt: ["isl_ps_obt", "islamiat_obtained", "pak_studies_obtained", "pakistan_studies_obtained"]
+    };
+
     function parseCsvLine(line) {
       const result = [];
       let current = "";
@@ -655,12 +686,30 @@
     function parseCsvRows(csvText) {
       const lines = csvText.trim().split(/\r?\n/).filter((l) => l.trim().length > 0);
       if (lines.length < 2) throw new Error("CSV must have a header row and at least one student row.");
-      const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
+      const headers = parseCsvLine(lines[0]).map(normalizeKey);
+
       return lines.slice(1).map((line) => {
         const cols = parseCsvLine(line);
-        const obj = {};
-        headers.forEach((h, idx) => { obj[h] = cols[idx] ?? ""; });
-        return obj;
+        const raw = {};
+        headers.forEach((h, idx) => { raw[h] = cols[idx] ?? ""; });
+
+        const mapped = {};
+        for (const [targetKey, aliases] of Object.entries(COLUMN_ALIASES)) {
+          let val = "";
+          for (const alias of aliases) {
+            if (Object.prototype.hasOwnProperty.call(raw, alias) && String(raw[alias]).trim() !== "") {
+              val = String(raw[alias]).trim();
+              break;
+            }
+          }
+          if (targetKey.endsWith("_total") || targetKey.endsWith("_obt")) {
+            const num = parseInt(val.replace(/[^0-9-]/g, ""), 10);
+            mapped[targetKey] = Number.isFinite(num) ? num : 0;
+          } else {
+            mapped[targetKey] = val;
+          }
+        }
+        return mapped;
       });
     }
 

@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FDCR Send-Up Result Portal | Fazaia Degree College Risalpur</title>
-  <link rel="icon" type="image/png" href="./fdcr-logo.png" />
   <style>
     :root {
       --navy: #0b2545;
@@ -177,7 +176,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <img id="top-logo" src="./fdcr-logo.png" alt="FDCR Logo" onerror="this.style.display='none'" />
+        <img src="fdcr-logo.png" alt="FDCR Logo" onload="setFavicon(this.src)" onerror="this.style.display='none'" />
         <div>
           <div class="brand-title">FAZAIA DEGREE COLLEGE RISALPUR</div>
           <div class="brand-sub" id="exam-subtitle">Send-Up Examination Result Portal</div>
@@ -223,11 +222,11 @@
         <div class="form-grid">
           <div class="field">
             <label for="inp-student-id">Student ID / Roll No.</label>
-            <input type="text" id="inp-student-id" placeholder="e.g. 1001" required />
+            <input type="text" id="inp-student-id" placeholder="Enter Student ID" required />
           </div>
           <div class="field">
             <label for="inp-student-name">Student Full Name</label>
-            <input type="text" id="inp-student-name" placeholder="e.g. Uzair Hashmi" required />
+            <input type="text" id="inp-student-name" placeholder="Enter Student Full Name" required />
           </div>
         </div>
         <button type="submit" class="btn btn-navy" id="search-submit-btn">Search Result</button>
@@ -239,7 +238,7 @@
     <section class="card hidden" id="dmc-card">
       <div class="dmc-header">
         <div class="brand">
-          <img id="dmc-logo" src="./fdcr-logo.png" alt="FDCR Logo" onerror="this.style.display='none'" />
+          <img src="fdcr-logo.png" alt="FDCR Logo" onerror="this.style.display='none'" />
           <div>
             <div class="section-heading" style="margin-bottom:2px;">DETAILED MARKS CERTIFICATE (SEND-UP)</div>
             <div style="font-size:0.86rem; color:var(--muted);" id="dmc-exam-name">Fazaia Degree College Risalpur</div>
@@ -334,6 +333,16 @@
     let releaseDateObj = null;
     let isPublished = true;
     let countdownInterval = null;
+
+    function setFavicon(src) {
+      let link = document.querySelector("link[rel~='icon']");
+      if (!link) {
+        link = document.createElement("link");
+        link.rel = "icon";
+        document.head.appendChild(link);
+      }
+      link.href = src;
+    }
 
     async function callRpc(fnName, params = {}) {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
@@ -587,12 +596,36 @@
       });
     });
 
+    function parseCsvLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
     function parseCsvRows(csvText) {
       const lines = csvText.trim().split(/\r?\n/).filter((l) => l.trim().length > 0);
       if (lines.length < 2) throw new Error("CSV must have a header row and at least one student row.");
-      const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+      const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
       return lines.slice(1).map((line) => {
-        const cols = line.split(",").map((c) => c.trim());
+        const cols = parseCsvLine(line);
         const obj = {};
         headers.forEach((h, idx) => { obj[h] = cols[idx] ?? ""; });
         return obj;

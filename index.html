@@ -261,7 +261,6 @@
         <button type="button" class="btn" id="close-admin-btn" style="background:#e9ecef;">✕</button>
       </div>
 
-      <!-- Step A: Passkey Gate (shown first before any admin tools open) -->
       <div id="admin-auth-gate">
         <p class="section-desc" style="margin-bottom:12px;">
           Enter the Admin Passkey to unlock result upload, portal settings, and record controls.
@@ -275,7 +274,6 @@
         </form>
       </div>
 
-      <!-- Step B: Unlocked Admin Workspace (shown only after passkey verification) -->
       <div id="admin-workspace" class="hidden">
         <div class="admin-top-bar">
           <span style="font-size:0.86rem; font-weight:600; color:var(--success);">● Admin Access Unlocked</span>
@@ -349,6 +347,24 @@
 
     let isPublished = true;
     let verifiedAdminPasskey = "";
+
+    function getClientId() {
+      const storageKey = "fdcr_portal_client_id";
+      try {
+        let existing = localStorage.getItem(storageKey);
+        if (!existing) {
+          existing = (crypto && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : `cid_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+          localStorage.setItem(storageKey, existing);
+        }
+        return existing;
+      } catch (_) {
+        return "browser_session_fallback";
+      }
+    }
+
+    const CLIENT_ID = getClientId();
 
     function setFavicon(src) {
       let link = document.querySelector("link[rel~='icon']");
@@ -578,11 +594,11 @@
       btn.textContent = "Verifying...";
 
       try {
-        // Verify passkey against Supabase RPC without changing current portal settings
         const check = await callRpc("admin_update_settings", {
           p_passkey: passkey,
           p_exam_title: document.getElementById("cfg-exam-title").value.trim() || "SSC-2 Send-Up Examination 2026",
-          p_is_published: isPublished
+          p_is_published: isPublished,
+          p_client_id: CLIENT_ID
         });
 
         if (check.status !== "success") {
@@ -665,7 +681,11 @@
 
       try {
         const rows = parseCsvRows(await fileInput.files[0].text());
-        const res = await callRpc("admin_upload_results", { p_passkey: verifiedAdminPasskey, p_rows: rows });
+        const res = await callRpc("admin_upload_results", {
+          p_passkey: verifiedAdminPasskey,
+          p_rows: rows,
+          p_client_id: CLIENT_ID
+        });
         if (res.status !== "success") {
           fb.innerHTML = `<div class="alert alert-error">${escapeHtml(res.message)}</div>`;
           return;
@@ -692,7 +712,8 @@
         const res = await callRpc("admin_update_settings", {
           p_passkey: verifiedAdminPasskey,
           p_exam_title: examTitle,
-          p_is_published: isPub
+          p_is_published: isPub,
+          p_client_id: CLIENT_ID
         });
         if (res.status !== "success") {
           fb.innerHTML = `<div class="alert alert-error">${escapeHtml(res.message)}</div>`;
@@ -728,7 +749,8 @@
         const res = await callRpc("admin_delete_result", {
           p_passkey: verifiedAdminPasskey,
           p_student_id: studentId,
-          p_delete_all: false
+          p_delete_all: false,
+          p_client_id: CLIENT_ID
         });
         if (res.status !== "success") {
           fb.innerHTML = `<div class="alert alert-error">${escapeHtml(res.message)}</div>`;
@@ -760,7 +782,8 @@
         const res = await callRpc("admin_delete_result", {
           p_passkey: verifiedAdminPasskey,
           p_student_id: null,
-          p_delete_all: true
+          p_delete_all: true,
+          p_client_id: CLIENT_ID
         });
         if (res.status !== "success") {
           fb.innerHTML = `<div class="alert alert-error">${escapeHtml(res.message)}</div>`;

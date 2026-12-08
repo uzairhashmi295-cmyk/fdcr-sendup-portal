@@ -142,6 +142,11 @@
       max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .admin-top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 14px; margin-bottom: 14px; gap: 10px; flex-wrap: wrap;
+    }
     .admin-tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
     .tab-btn { padding: 7px 14px; border-radius: 6px; border: 1px solid var(--border); background: #f4f6f9; font-weight: 600; cursor: pointer; }
     .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
@@ -256,60 +261,77 @@
         <button type="button" class="btn" id="close-admin-btn" style="background:#e9ecef;">✕</button>
       </div>
 
-      <div class="field" style="margin-bottom:14px;">
-        <label for="admin-passkey">Admin Passkey</label>
-        <input type="password" id="admin-passkey" placeholder="Enter admin passkey" />
-      </div>
-
-      <div class="admin-tabs">
-        <button type="button" class="tab-btn active" data-tab="csv">Bulk CSV Upload</button>
-        <button type="button" class="tab-btn" data-tab="settings">Portal Settings</button>
-        <button type="button" class="tab-btn" data-tab="remove">Remove Result</button>
-      </div>
-
-      <div id="tab-csv">
-        <p class="section-desc" style="margin-bottom:10px;">
-          Uploaded results remain stored permanently until removed using the Admin Passkey.<br />
-          <code>student_id, student_name, class_section, eng_total, eng_obt, urdu_total, urdu_obt, math_total, math_obt, phy_total, phy_obt, chem_total, chem_obt, comp_bio_total, comp_bio_obt, isl_ps_total, isl_ps_obt</code>
+      <!-- Step A: Passkey Gate (shown first before any admin tools open) -->
+      <div id="admin-auth-gate">
+        <p class="section-desc" style="margin-bottom:12px;">
+          Enter the Admin Passkey to unlock result upload, portal settings, and record controls.
         </p>
-        <div class="field" style="margin-bottom:12px;">
-          <label for="csv-file-input">Select CSV File</label>
-          <input type="file" id="csv-file-input" accept=".csv,text/csv" />
-        </div>
-        <button type="button" class="btn btn-gold" id="upload-csv-btn">Upload Results to Supabase</button>
-      </div>
-
-      <div id="tab-settings" class="hidden">
-        <div class="field" style="margin-bottom:12px;">
-          <label for="cfg-exam-title">Examination Title</label>
-          <input type="text" id="cfg-exam-title" value="SSC-2 Send-Up Examination 2026" />
-        </div>
-        <div class="field" style="margin-bottom:14px;">
-          <label for="cfg-is-published">Portal Status</label>
-          <select id="cfg-is-published">
-            <option value="true">Published (Active)</option>
-            <option value="false">Unpublished (Hidden)</option>
-          </select>
-        </div>
-        <button type="button" class="btn btn-navy" id="save-settings-btn">Save Portal Settings</button>
-      </div>
-
-      <div id="tab-remove" class="hidden">
-        <p class="section-desc" style="margin-bottom:10px;">
-          Results are locked against deletion unless authorized with the Admin Passkey.
-        </p>
-        <div class="field" style="margin-bottom:12px;">
-          <label for="del-student-id">Student ID / Roll No. to Remove</label>
-          <input type="text" id="del-student-id" placeholder="Enter Student ID to delete" />
-        </div>
-        <button type="button" class="btn btn-danger" id="delete-single-btn">Remove Student Record</button>
-
-        <div class="danger-zone">
-          <div class="field" style="margin-bottom:10px;">
-            <label for="confirm-clear-all">Type <code>DELETE ALL</code> to wipe all uploaded results</label>
-            <input type="text" id="confirm-clear-all" placeholder="Type DELETE ALL" />
+        <form id="admin-unlock-form">
+          <div class="field" style="margin-bottom:14px;">
+            <label for="admin-passkey">Admin Passkey</label>
+            <input type="password" id="admin-passkey" placeholder="Enter admin passkey" required />
           </div>
-          <button type="button" class="btn btn-danger" id="delete-all-btn">Remove All Uploaded Results</button>
+          <button type="submit" class="btn btn-navy" id="unlock-admin-btn">Unlock Admin Panel</button>
+        </form>
+      </div>
+
+      <!-- Step B: Unlocked Admin Workspace (shown only after passkey verification) -->
+      <div id="admin-workspace" class="hidden">
+        <div class="admin-top-bar">
+          <span style="font-size:0.86rem; font-weight:600; color:var(--success);">● Admin Access Unlocked</span>
+          <button type="button" class="btn" id="lock-admin-btn" style="background:#e9ecef; padding:6px 12px; font-size:0.82rem;">Lock Panel</button>
+        </div>
+
+        <div class="admin-tabs">
+          <button type="button" class="tab-btn active" data-tab="csv">Bulk CSV Upload</button>
+          <button type="button" class="tab-btn" data-tab="settings">Portal Settings</button>
+          <button type="button" class="tab-btn" data-tab="remove">Remove Result</button>
+        </div>
+
+        <div id="tab-csv">
+          <p class="section-desc" style="margin-bottom:10px;">
+            Uploaded results remain stored permanently until removed with the Admin Passkey.<br />
+            <code>student_id, student_name, class_section, eng_total, eng_obt, urdu_total, urdu_obt, math_total, math_obt, phy_total, phy_obt, chem_total, chem_obt, comp_bio_total, comp_bio_obt, isl_ps_total, isl_ps_obt</code>
+          </p>
+          <div class="field" style="margin-bottom:12px;">
+            <label for="csv-file-input">Select CSV File</label>
+            <input type="file" id="csv-file-input" accept=".csv,text/csv" />
+          </div>
+          <button type="button" class="btn btn-gold" id="upload-csv-btn">Upload Results to Supabase</button>
+        </div>
+
+        <div id="tab-settings" class="hidden">
+          <div class="field" style="margin-bottom:12px;">
+            <label for="cfg-exam-title">Examination Title</label>
+            <input type="text" id="cfg-exam-title" value="SSC-2 Send-Up Examination 2026" />
+          </div>
+          <div class="field" style="margin-bottom:14px;">
+            <label for="cfg-is-published">Portal Status</label>
+            <select id="cfg-is-published">
+              <option value="true">Published (Active)</option>
+              <option value="false">Unpublished (Hidden)</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-navy" id="save-settings-btn">Save Portal Settings</button>
+        </div>
+
+        <div id="tab-remove" class="hidden">
+          <p class="section-desc" style="margin-bottom:10px;">
+            Results are locked against deletion unless authorized with the Admin Passkey.
+          </p>
+          <div class="field" style="margin-bottom:12px;">
+            <label for="del-student-id">Student ID / Roll No. to Remove</label>
+            <input type="text" id="del-student-id" placeholder="Enter Student ID to delete" />
+          </div>
+          <button type="button" class="btn btn-danger" id="delete-single-btn">Remove Student Record</button>
+
+          <div class="danger-zone">
+            <div class="field" style="margin-bottom:10px;">
+              <label for="confirm-clear-all">Type <code>DELETE ALL</code> to wipe all uploaded results</label>
+              <input type="text" id="confirm-clear-all" placeholder="Type DELETE ALL" />
+            </div>
+            <button type="button" class="btn btn-danger" id="delete-all-btn">Remove All Uploaded Results</button>
+          </div>
         </div>
       </div>
 
@@ -326,6 +348,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_AK3Y5zjpHfYmFIUTOad5Jw_ssSLLa9q";
 
     let isPublished = true;
+    let verifiedAdminPasskey = "";
 
     function setFavicon(src) {
       let link = document.querySelector("link[rel~='icon']");
@@ -509,12 +532,73 @@
     });
 
     const adminModal = document.getElementById("admin-modal");
+    const adminAuthGate = document.getElementById("admin-auth-gate");
+    const adminWorkspace = document.getElementById("admin-workspace");
+
+    function lockAdminModal(clearPasskey = true) {
+      verifiedAdminPasskey = "";
+      if (clearPasskey) {
+        document.getElementById("admin-passkey").value = "";
+      }
+      adminWorkspace.classList.add("hidden");
+      adminAuthGate.classList.remove("hidden");
+    }
+
     document.getElementById("open-admin-btn").addEventListener("click", () => {
       document.getElementById("admin-feedback").innerHTML = "";
+      lockAdminModal(true);
       adminModal.classList.remove("hidden");
+      setTimeout(() => document.getElementById("admin-passkey").focus(), 50);
     });
+
     document.getElementById("close-admin-btn").addEventListener("click", () => {
+      lockAdminModal(true);
       adminModal.classList.add("hidden");
+    });
+
+    document.getElementById("lock-admin-btn").addEventListener("click", () => {
+      document.getElementById("admin-feedback").innerHTML = "";
+      lockAdminModal(true);
+      document.getElementById("admin-passkey").focus();
+    });
+
+    document.getElementById("admin-unlock-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const passkey = document.getElementById("admin-passkey").value.trim();
+      const btn = document.getElementById("unlock-admin-btn");
+      const fb = document.getElementById("admin-feedback");
+      fb.innerHTML = "";
+
+      if (!passkey) {
+        fb.innerHTML = `<div class="alert alert-error">Please enter Admin Passkey.</div>`;
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+
+      try {
+        // Verify passkey against Supabase RPC without changing current portal settings
+        const check = await callRpc("admin_update_settings", {
+          p_passkey: passkey,
+          p_exam_title: document.getElementById("cfg-exam-title").value.trim() || "SSC-2 Send-Up Examination 2026",
+          p_is_published: isPublished
+        });
+
+        if (check.status !== "success") {
+          fb.innerHTML = `<div class="alert alert-error">${escapeHtml(check.message || "Invalid Admin Passkey.")}</div>`;
+          return;
+        }
+
+        verifiedAdminPasskey = passkey;
+        adminAuthGate.classList.add("hidden");
+        adminWorkspace.classList.remove("hidden");
+      } catch (err) {
+        fb.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Unlock Admin Panel";
+      }
     });
 
     document.querySelectorAll(".tab-btn").forEach((tab) => {
@@ -565,13 +649,13 @@
     }
 
     document.getElementById("upload-csv-btn").addEventListener("click", async () => {
-      const passkey = document.getElementById("admin-passkey").value.trim();
       const fileInput = document.getElementById("csv-file-input");
       const fb = document.getElementById("admin-feedback");
       fb.innerHTML = "";
 
-      if (!passkey) {
-        fb.innerHTML = `<div class="alert alert-error">Please enter Admin Passkey.</div>`;
+      if (!verifiedAdminPasskey) {
+        fb.innerHTML = `<div class="alert alert-error">Admin session locked. Please enter Admin Passkey first.</div>`;
+        lockAdminModal(false);
         return;
       }
       if (!fileInput.files || fileInput.files.length === 0) {
@@ -581,7 +665,7 @@
 
       try {
         const rows = parseCsvRows(await fileInput.files[0].text());
-        const res = await callRpc("admin_upload_results", { p_passkey: passkey, p_rows: rows });
+        const res = await callRpc("admin_upload_results", { p_passkey: verifiedAdminPasskey, p_rows: rows });
         if (res.status !== "success") {
           fb.innerHTML = `<div class="alert alert-error">${escapeHtml(res.message)}</div>`;
           return;
@@ -593,20 +677,20 @@
     });
 
     document.getElementById("save-settings-btn").addEventListener("click", async () => {
-      const passkey = document.getElementById("admin-passkey").value.trim();
       const examTitle = document.getElementById("cfg-exam-title").value.trim();
       const isPub = document.getElementById("cfg-is-published").value === "true";
       const fb = document.getElementById("admin-feedback");
       fb.innerHTML = "";
 
-      if (!passkey) {
-        fb.innerHTML = `<div class="alert alert-error">Passkey is required.</div>`;
+      if (!verifiedAdminPasskey) {
+        fb.innerHTML = `<div class="alert alert-error">Admin session locked. Please enter Admin Passkey first.</div>`;
+        lockAdminModal(false);
         return;
       }
 
       try {
         const res = await callRpc("admin_update_settings", {
-          p_passkey: passkey,
+          p_passkey: verifiedAdminPasskey,
           p_exam_title: examTitle,
           p_is_published: isPub
         });
@@ -617,6 +701,7 @@
         fb.innerHTML = `<div class="alert alert-success">Portal settings updated!</div>`;
         await fetchPortalSettings();
         setTimeout(() => {
+          lockAdminModal(true);
           adminModal.classList.add("hidden");
         }, 600);
       } catch (err) {
@@ -625,13 +710,13 @@
     });
 
     document.getElementById("delete-single-btn").addEventListener("click", async () => {
-      const passkey = document.getElementById("admin-passkey").value.trim();
       const studentId = document.getElementById("del-student-id").value.trim();
       const fb = document.getElementById("admin-feedback");
       fb.innerHTML = "";
 
-      if (!passkey) {
-        fb.innerHTML = `<div class="alert alert-error">Please enter Admin Passkey to remove a record.</div>`;
+      if (!verifiedAdminPasskey) {
+        fb.innerHTML = `<div class="alert alert-error">Admin session locked. Please enter Admin Passkey first.</div>`;
+        lockAdminModal(false);
         return;
       }
       if (!studentId) {
@@ -641,7 +726,7 @@
 
       try {
         const res = await callRpc("admin_delete_result", {
-          p_passkey: passkey,
+          p_passkey: verifiedAdminPasskey,
           p_student_id: studentId,
           p_delete_all: false
         });
@@ -657,13 +742,13 @@
     });
 
     document.getElementById("delete-all-btn").addEventListener("click", async () => {
-      const passkey = document.getElementById("admin-passkey").value.trim();
       const confirmText = document.getElementById("confirm-clear-all").value.trim();
       const fb = document.getElementById("admin-feedback");
       fb.innerHTML = "";
 
-      if (!passkey) {
-        fb.innerHTML = `<div class="alert alert-error">Please enter Admin Passkey to remove all results.</div>`;
+      if (!verifiedAdminPasskey) {
+        fb.innerHTML = `<div class="alert alert-error">Admin session locked. Please enter Admin Passkey first.</div>`;
+        lockAdminModal(false);
         return;
       }
       if (confirmText !== "DELETE ALL") {
@@ -673,7 +758,7 @@
 
       try {
         const res = await callRpc("admin_delete_result", {
-          p_passkey: passkey,
+          p_passkey: verifiedAdminPasskey,
           p_student_id: null,
           p_delete_all: true
         });

@@ -67,6 +67,7 @@
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-gold { background: var(--gold); color: var(--navy-dark); }
     .btn-navy { background: var(--navy); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
     .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); }
     .btn-print { background: var(--success); color: #fff; }
 
@@ -141,9 +142,13 @@
       max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .admin-tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .admin-tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
     .tab-btn { padding: 7px 14px; border-radius: 6px; border: 1px solid var(--border); background: #f4f6f9; font-weight: 600; cursor: pointer; }
     .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .danger-zone {
+      margin-top: 18px; padding-top: 14px; border-top: 1px dashed #e2a8ae;
+    }
 
     footer {
       text-align: center; padding: 16px; font-size: 0.84rem; color: var(--muted);
@@ -259,11 +264,12 @@
       <div class="admin-tabs">
         <button type="button" class="tab-btn active" data-tab="csv">Bulk CSV Upload</button>
         <button type="button" class="tab-btn" data-tab="settings">Portal Settings</button>
+        <button type="button" class="tab-btn" data-tab="remove">Remove Result</button>
       </div>
 
       <div id="tab-csv">
         <p class="section-desc" style="margin-bottom:10px;">
-          Required CSV columns:<br />
+          Uploaded results remain stored permanently until removed using the Admin Passkey.<br />
           <code>student_id, student_name, class_section, eng_total, eng_obt, urdu_total, urdu_obt, math_total, math_obt, phy_total, phy_obt, chem_total, chem_obt, comp_bio_total, comp_bio_obt, isl_ps_total, isl_ps_obt</code>
         </p>
         <div class="field" style="margin-bottom:12px;">
@@ -286,6 +292,25 @@
           </select>
         </div>
         <button type="button" class="btn btn-navy" id="save-settings-btn">Save Portal Settings</button>
+      </div>
+
+      <div id="tab-remove" class="hidden">
+        <p class="section-desc" style="margin-bottom:10px;">
+          Results are locked against deletion unless authorized with the Admin Passkey.
+        </p>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="del-student-id">Student ID / Roll No. to Remove</label>
+          <input type="text" id="del-student-id" placeholder="Enter Student ID to delete" />
+        </div>
+        <button type="button" class="btn btn-danger" id="delete-single-btn">Remove Student Record</button>
+
+        <div class="danger-zone">
+          <div class="field" style="margin-bottom:10px;">
+            <label for="confirm-clear-all">Type <code>DELETE ALL</code> to wipe all uploaded results</label>
+            <input type="text" id="confirm-clear-all" placeholder="Type DELETE ALL" />
+          </div>
+          <button type="button" class="btn btn-danger" id="delete-all-btn">Remove All Uploaded Results</button>
+        </div>
       </div>
 
       <div id="admin-feedback"></div>
@@ -499,6 +524,7 @@
         const target = tab.dataset.tab;
         document.getElementById("tab-csv").classList.toggle("hidden", target !== "csv");
         document.getElementById("tab-settings").classList.toggle("hidden", target !== "settings");
+        document.getElementById("tab-remove").classList.toggle("hidden", target !== "remove");
       });
     });
 
@@ -560,7 +586,7 @@
           fb.innerHTML = `<div class="alert alert-error">${escapeHtml(res.message)}</div>`;
           return;
         }
-        fb.innerHTML = `<div class="alert alert-success">Uploaded/updated ${res.uploaded} student record(s) successfully!</div>`;
+        fb.innerHTML = `<div class="alert alert-success">Uploaded/updated ${res.uploaded} student record(s). Records remain saved until removed with Admin Passkey.</div>`;
       } catch (err) {
         fb.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(err.message)}</div>`;
       }
@@ -593,6 +619,70 @@
         setTimeout(() => {
           adminModal.classList.add("hidden");
         }, 600);
+      } catch (err) {
+        fb.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(err.message)}</div>`;
+      }
+    });
+
+    document.getElementById("delete-single-btn").addEventListener("click", async () => {
+      const passkey = document.getElementById("admin-passkey").value.trim();
+      const studentId = document.getElementById("del-student-id").value.trim();
+      const fb = document.getElementById("admin-feedback");
+      fb.innerHTML = "";
+
+      if (!passkey) {
+        fb.innerHTML = `<div class="alert alert-error">Please enter Admin Passkey to remove a record.</div>`;
+        return;
+      }
+      if (!studentId) {
+        fb.innerHTML = `<div class="alert alert-error">Please enter a Student ID to remove.</div>`;
+        return;
+      }
+
+      try {
+        const res = await callRpc("admin_delete_result", {
+          p_passkey: passkey,
+          p_student_id: studentId,
+          p_delete_all: false
+        });
+        if (res.status !== "success") {
+          fb.innerHTML = `<div class="alert alert-error">${escapeHtml(res.message)}</div>`;
+          return;
+        }
+        document.getElementById("del-student-id").value = "";
+        fb.innerHTML = `<div class="alert alert-success">${escapeHtml(res.message)}</div>`;
+      } catch (err) {
+        fb.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(err.message)}</div>`;
+      }
+    });
+
+    document.getElementById("delete-all-btn").addEventListener("click", async () => {
+      const passkey = document.getElementById("admin-passkey").value.trim();
+      const confirmText = document.getElementById("confirm-clear-all").value.trim();
+      const fb = document.getElementById("admin-feedback");
+      fb.innerHTML = "";
+
+      if (!passkey) {
+        fb.innerHTML = `<div class="alert alert-error">Please enter Admin Passkey to remove all results.</div>`;
+        return;
+      }
+      if (confirmText !== "DELETE ALL") {
+        fb.innerHTML = `<div class="alert alert-error">Type DELETE ALL in the confirmation box first.</div>`;
+        return;
+      }
+
+      try {
+        const res = await callRpc("admin_delete_result", {
+          p_passkey: passkey,
+          p_student_id: null,
+          p_delete_all: true
+        });
+        if (res.status !== "success") {
+          fb.innerHTML = `<div class="alert alert-error">${escapeHtml(res.message)}</div>`;
+          return;
+        }
+        document.getElementById("confirm-clear-all").value = "";
+        fb.innerHTML = `<div class="alert alert-success">${escapeHtml(res.message)}</div>`;
       } catch (err) {
         fb.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(err.message)}</div>`;
       }

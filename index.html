@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FDCR Send-Up Result Portal | Fazaia Degree College Risalpur</title>
+  <link rel="icon" type="image/png" href="./fdcr-logo.png" />
+  <style>
+    :root {
+      --navy: #0b2545;
+      --navy-dark: #06162b;
+      --gold: #d4af37;
+      --gold-light: #f3e2a3;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #16202a;
+      --muted: #5c6b7a;
+      --border: #dce3ec;
+      --success: #157347;
+      --success-bg: #e8f6ee;
+      --danger: #b02a37;
+      --danger-bg: #fdebec;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      border-bottom: 4px solid var(--gold);
+      padding: 16px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img {
+      width: 56px; height: 56px; object-fit: contain;
+      border-radius: 50%; background: #fff; padding: 4px; border: 2px solid var(--gold);
+    }
+    .brand-title { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.3px; }
+    .brand-sub { font-size: 0.85rem; color: var(--gold-light); }
+
+    .btn {
+      border: none; border-radius: 8px; padding: 10px 16px;
+      font-size: 0.92rem; font-weight: 600; cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-gold { background: var(--gold); color: var(--navy-dark); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); }
+    .btn-print { background: var(--success); color: #fff; }
+
+    .container { max-width: 960px; width: 100%; margin: 24px auto; padding: 0 16px; flex: 1; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 24px; box-shadow: 0 6px 20px rgba(11, 37, 69, 0.06); margin-bottom: 20px;
+    }
+    .hidden { display: none !important; }
+
+    .countdown-box { text-align: center; padding: 16px 8px; }
+    .badge-pill {
+      display: inline-block; background: var(--gold-light); color: var(--navy-dark);
+      font-weight: 700; font-size: 0.78rem; padding: 4px 12px; border-radius: 999px;
+      margin-bottom: 10px; text-transform: uppercase;
+    }
+    .countdown-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      max-width: 520px; margin: 20px auto 12px;
+    }
+    .time-unit {
+      background: var(--navy); color: #fff; border-radius: 10px;
+      padding: 14px 8px; border-bottom: 3px solid var(--gold);
+    }
+    .time-num { font-size: 1.8rem; font-weight: 800; display: block; font-variant-numeric: tabular-nums; }
+    .time-label { font-size: 0.75rem; color: var(--gold-light); text-transform: uppercase; letter-spacing: 0.8px; }
+
+    .section-heading { font-size: 1.15rem; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+    .section-desc { font-size: 0.9rem; color: var(--muted); margin-bottom: 18px; }
+
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px; margin-bottom: 16px;
+    }
+    .field label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 5px; color: var(--navy); }
+    .field input, .field select {
+      width: 100%; padding: 10px 12px; border: 1px solid #c6d0dc;
+      border-radius: 8px; font-size: 0.95rem; font-family: inherit;
+    }
+    .field input:focus, .field select:focus {
+      outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(11, 37, 69, 0.12);
+    }
+
+    .alert { padding: 12px 14px; border-radius: 8px; font-size: 0.9rem; margin-top: 12px; }
+    .alert-error { background: var(--danger-bg); color: var(--danger); border: 1px solid #f5c2c7; }
+    .alert-success { background: var(--success-bg); color: var(--success); border: 1px solid #badbcc; }
+
+    .dmc-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2px solid var(--navy); padding-bottom: 14px; margin-bottom: 16px;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .dmc-meta {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px 18px; background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px; margin-bottom: 18px; font-size: 0.92rem;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table.marks-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 0.92rem; }
+    table.marks-table th, table.marks-table td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+    table.marks-table th { background: var(--navy); color: #fff; font-weight: 600; }
+    table.marks-table tr:nth-child(even) td { background: #fafbfd; }
+
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px; margin-bottom: 8px;
+    }
+    .summary-box {
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; text-align: center; background: #f8fafc;
+    }
+    .summary-box .val { font-size: 1.25rem; font-weight: 800; color: var(--navy); }
+    .status-pass { color: var(--success) !important; }
+    .status-fail { color: var(--danger) !important; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(6, 22, 43, 0.65);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+    }
+    .modal-card {
+      background: #fff; border-radius: 12px; max-width: 640px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .admin-tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn { padding: 7px 14px; border-radius: 6px; border: 1px solid var(--border); background: #f4f6f9; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    footer {
+      text-align: center; padding: 16px; font-size: 0.84rem; color: var(--muted);
+      border-top: 1px solid var(--border); background: #fff;
+    }
+
+    @media print {
+      .topbar, #loading-card, #unpublished-card, #countdown-card, #search-card, .no-print, footer, .modal-backdrop {
+        display: none !important;
+      }
+      body { background: #fff; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      #dmc-card { border: none; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img id="top-logo" src="./fdcr-logo.png" alt="FDCR Logo" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">FAZAIA DEGREE COLLEGE RISALPUR</div>
+          <div class="brand-sub" id="exam-subtitle">Send-Up Examination Result Portal</div>
+        </div>
+      </div>
+      <div class="no-print">
+        <button type="button" class="btn btn-outline" id="open-admin-btn">Admin / Upload</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" id="loading-card" style="text-align:center;">
+      <p class="section-desc" style="margin:0;">Connecting to Examination Server...</p>
+    </section>
+
+    <section class="card hidden" id="unpublished-card" style="text-align:center;">
+      <span class="badge-pill">Notice</span>
+      <h2 class="section-heading">Results Currently Unpublished</h2>
+      <p class="section-desc" style="margin:0;">The Examination Branch has temporarily unpublished this portal. Please check back later.</p>
+    </section>
+
+    <section class="card hidden" id="countdown-card">
+      <div class="countdown-box">
+        <span class="badge-pill">Official Result Announcement Countdown</span>
+        <h2 class="section-heading" id="countdown-exam-title">SSC-2 Send-Up Examination 2026</h2>
+        <p class="section-desc" id="countdown-target-text">Result lookup unlocks automatically when the timer reaches zero.</p>
+
+        <div class="countdown-grid">
+          <div class="time-unit"><span class="time-num" id="cd-days">00</span><span class="time-label">Days</span></div>
+          <div class="time-unit"><span class="time-num" id="cd-hours">00</span><span class="time-label">Hours</span></div>
+          <div class="time-unit"><span class="time-num" id="cd-mins">00</span><span class="time-label">Minutes</span></div>
+          <div class="time-unit"><span class="time-num" id="cd-secs">00</span><span class="time-label">Seconds</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card hidden" id="search-card">
+      <h2 class="section-heading">Check Send-Up Result</h2>
+      <p class="section-desc">Enter your Student ID and Student Full Name to view your Detailed Marks Certificate.</p>
+
+      <form id="result-search-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="inp-student-id">Student ID / Roll No.</label>
+            <input type="text" id="inp-student-id" placeholder="e.g. 1001" required />
+          </div>
+          <div class="field">
+            <label for="inp-student-name">Student Full Name</label>
+            <input type="text" id="inp-student-name" placeholder="e.g. Uzair Hashmi" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-navy" id="search-submit-btn">Search Result</button>
+      </form>
+
+      <div id="search-feedback"></div>
+    </section>
+
+    <section class="card hidden" id="dmc-card">
+      <div class="dmc-header">
+        <div class="brand">
+          <img id="dmc-logo" src="./fdcr-logo.png" alt="FDCR Logo" onerror="this.style.display='none'" />
+          <div>
+            <div class="section-heading" style="margin-bottom:2px;">DETAILED MARKS CERTIFICATE (SEND-UP)</div>
+            <div style="font-size:0.86rem; color:var(--muted);" id="dmc-exam-name">Fazaia Degree College Risalpur</div>
+          </div>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-print" onclick="window.print()">Print / Save PDF</button>
+          <button type="button" class="btn btn-navy" id="clear-dmc-btn">New Search</button>
+        </div>
+      </div>
+
+      <div class="dmc-meta" id="dmc-student-meta"></div>
+
+      <div class="table-wrap">
+        <table class="marks-table">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Total Marks</th>
+              <th>Obtained Marks</th>
+              <th>%</th>
+            </tr>
+          </thead>
+          <tbody id="dmc-marks-body"></tbody>
+        </table>
+      </div>
+
+      <div class="summary-strip" id="dmc-summary"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop hidden" id="admin-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="section-heading" style="margin:0;">Portal Administration</h3>
+        <button type="button" class="btn" id="close-admin-btn" style="background:#e9ecef;">✕</button>
+      </div>
+
+      <div class="field" style="margin-bottom:14px;">
+        <label for="admin-passkey">Admin Passkey</label>
+        <input type="password" id="admin-passkey" placeholder="Enter admin passkey" />
+      </div>
+
+      <div class="admin-tabs">
+        <button type="button" class="tab-btn active" data-tab="csv">Bulk CSV Upload</button>
+        <button type="button" class="tab-btn" data-tab="settings">Countdown & Publish</button>
+      </div>
+
+      <div id="tab-csv">
+        <p class="section-desc" style="margin-bottom:10px;">
+          Required CSV columns:<br />
+          <code>student_id, student_name, class_section, eng_total, eng_obt, urdu_total, urdu_obt, math_total, math_obt, phy_total, phy_obt, chem_total, chem_obt, comp_bio_total, comp_bio_obt, isl_ps_total, isl_ps_obt</code>
+        </p>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="csv-file-input">Select CSV File</label>
+          <input type="file" id="csv-file-input" accept=".csv,text/csv" />
+        </div>
+        <button type="button" class="btn btn-gold" id="upload-csv-btn">Upload Results to Supabase</button>
+      </div>
+
+      <div id="tab-settings" class="hidden">
+        <div class="field" style="margin-bottom:12px;">
+          <label for="cfg-exam-title">Examination Title</label>
+          <input type="text" id="cfg-exam-title" value="SSC-2 Send-Up Examination 2026" />
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="cfg-release-at">Result Announcement Date & Time (Local)</label>
+          <input type="datetime-local" id="cfg-release-at" />
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label for="cfg-is-published">Portal Status</label>
+          <select id="cfg-is-published">
+            <option value="true">Published (Active)</option>
+            <option value="false">Unpublished (Hidden)</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-navy" id="save-settings-btn">Save Portal Settings</button>
+      </div>
+
+      <div id="admin-feedback"></div>
+    </div>
+  </div>
+
+  <footer>
+    Fazaia Degree College Risalpur — Send-Up Examination Result Portal
+  </footer>
+
+  <script>
+    const SUPABASE_URL = "https://ypyumkdkqxyglgruhduf.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_AK3Y5zjpHfYmFIUTOad5Jw_ssSLLa9q";
+
+    let releaseDateObj = null;
+    let isPublished = true;
+    let countdownInterval = null;
+
+    async function callRpc(fnName, params = {}) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify(params)
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || `RPC ${fnName} failed`);
+      }
+      return res.json();
+    }
+
+    async function fetchPortalSettings() {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/portal_settings?id=eq.1&select=exam_title,release_at,is_published`, {
+        cache: "no-store",
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const rows = await res.json();
+
+      document.getElementById("loading-card").classList.add("hidden");
+
+      if (!Array.isArray(rows) || rows.length === 0) {
+        isPublished = true;
+        releaseDateObj = new Date(Date.now() - 60000);
+        evaluatePortalState();
+        return;
+      }
+
+      const cfg = rows[0];
+      isPublished = Boolean(cfg.is_published);
+      releaseDateObj = new Date(cfg.release_at);
+
+      document.getElementById("exam-subtitle").textContent = `${cfg.exam_title} — Result Portal`;
+      document.getElementById("countdown-exam-title").textContent = cfg.exam_title;
+      document.getElementById("countdown-target-text").textContent =
+        `Scheduled Announcement: ${releaseDateObj.toLocaleString()}`;
+      document.getElementById("cfg-exam-title").value = cfg.exam_title;
+      document.getElementById("cfg-is-published").value = String(isPublished);
+
+      const localISO = new Date(releaseDateObj.getTime() - releaseDateObj.getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 16);
+      document.getElementById("cfg-release-at").value = localISO;
+
+      evaluatePortalState();
+    }
+
+    function evaluatePortalState() {
+      const unpubCard = document.getElementById("unpublished-card");
+      const countdownCard = document.getElementById("countdown-card");
+      const searchCard = document.getElementById("search-card");
+      const dmcCard = document.getElementById("dmc-card");
+
+      if (!isPublished) {
+        if (countdownInterval) clearInterval(countdownInterval);
+        unpubCard.classList.remove("hidden");
+        countdownCard.classList.add("hidden");
+        searchCard.classList.add("hidden");
+        dmcCard.classList.add("hidden");
+        return;
+      }
+
+      unpubCard.classList.add("hidden");
+      const now = Date.now();
+      const target = releaseDateObj ? releaseDateObj.getTime() : 0;
+
+      if (target > now) {
+        countdownCard.classList.remove("hidden");
+        searchCard.classList.add("hidden");
+        dmcCard.classList.add("hidden");
+        startCountdown(target);
+      } else {
+        if (countdownInterval) clearInterval(countdownInterval);
+        countdownCard.classList.add("hidden");
+        searchCard.classList.remove("hidden");
+      }
+    }
+
+    function startCountdown(targetMs) {
+      if (countdownInterval) clearInterval(countdownInterval);
+      const tick = () => {
+        const diff = targetMs - Date.now();
+        if (diff <= 0) {
+          clearInterval(countdownInterval);
+          evaluatePortalState();
+          return;
+        }
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        document.getElementById("cd-days").textContent = String(days).padStart(2, "0");
+        document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
+        document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
+        document.getElementById("cd-secs").textContent = String(secs).padStart(2, "0");
+      };
+      tick();
+      countdownInterval = setInterval(tick, 1000);
+    }
+
+    function computeGrade(pct) {
+      if (pct >= 80) return "A+";
+      if (pct >= 70) return "A";
+      if (pct >= 60) return "B";
+      if (pct >= 50) return "C";
+      if (pct >= 40) return "D";
+      return "F";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderDmc(examTitle, d) {
+      document.getElementById("dmc-exam-name").textContent = `${examTitle} — Fazaia Degree College Risalpur`;
+      document.getElementById("dmc-student-meta").innerHTML = `
+        <div><strong>Student ID:</strong> ${escapeHtml(d.student_id)}</div>
+        <div><strong>Student Name:</strong> ${escapeHtml(d.student_name)}</div>
+        <div><strong>Class / Section:</strong> ${escapeHtml(d.class_section || "10th-C")}</div>
+      `;
+
+      const subjects = [
+        ["English", d.eng_total, d.eng_obt],
+        ["Urdu", d.urdu_total, d.urdu_obt],
+        ["Mathematics", d.math_total, d.math_obt],
+        ["Physics", d.phy_total, d.phy_obt],
+        ["Chemistry", d.chem_total, d.chem_obt],
+        ["Computer / Biology", d.comp_bio_total, d.comp_bio_obt],
+        ["Islamiat / Pak Studies", d.isl_ps_total, d.isl_ps_obt]
+      ];
+
+      let grandTotal = 0;
+      let grandObt = 0;
+      let anySubjectFail = false;
+
+      document.getElementById("dmc-marks-body").innerHTML = subjects.map(([name, tot, obt]) => {
+        const t = Number(tot) || 0;
+        const o = Number(obt) || 0;
+        grandTotal += t;
+        grandObt += o;
+        const subPct = t > 0 ? (o / t) * 100 : 0;
+        if (subPct < 33) anySubjectFail = true;
+        return `
+          <tr>
+            <td>${escapeHtml(name)}</td>
+            <td>${t}</td>
+            <td>${o}</td>
+            <td>${subPct.toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join("");
+
+      const overallPct = grandTotal > 0 ? (grandObt / grandTotal) * 100 : 0;
+      const isPass = !anySubjectFail && overallPct >= 33;
+      const grade = isPass ? computeGrade(overallPct) : "Fail";
+
+      document.getElementById("dmc-summary").innerHTML = `
+        <div class="summary-box">
+          <div style="font-size:0.78rem; color:var(--muted);">OBTAINED / TOTAL</div>
+          <div class="val">${grandObt} / ${grandTotal}</div>
+        </div>
+        <div class="summary-box">
+          <div style="font-size:0.78rem; color:var(--muted);">PERCENTAGE</div>
+          <div class="val">${overallPct.toFixed(2)}%</div>
+        </div>
+        <div class="summary-box">
+          <div style="font-size:0.78rem; color:var(--muted);">GRADE</div>
+          <div class="val">${grade}</div>
+        </div>
+        <div class="summary-box">
+          <div style="font-size:0.78rem; color:var(--muted);">STATUS</div>
+          <div class="val ${isPass ? "status-pass" : "status-fail"}">${isPass ? "PASS" : "FAIL"}</div>
+        </div>
+      `;
+
+      document.getElementById("dmc-card").classList.remove("hidden");
+      document.getElementById("dmc-card").scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("result-search-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("search-submit-btn");
+      const fb = document.getElementById("search-feedback");
+      fb.innerHTML = "";
+      document.getElementById("dmc-card").classList.add("hidden");
+
+      btn.disabled = true;
+      btn.textContent = "Searching...";
+
+      try {
+        const result = await callRpc("get_student_result", {
+          p_student_id: document.getElementById("inp-student-id").value.trim(),
+          p_student_name: document.getElementById("inp-student-name").value.trim()
+        });
+
+        if (result.status === "locked") {
+          releaseDateObj = new Date(result.release_at);
+          evaluatePortalState();
+          return;
+        }
+        if (result.status !== "success") {
+          fb.innerHTML = `<div class="alert alert-error">${escapeHtml(result.message || "Record not found.")}</div>`;
+          return;
+        }
+        renderDmc(result.exam_title, result.data);
+      } catch (err) {
+        fb.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Search Result";
+      }
+    });
+
+    document.getElementById("clear-dmc-btn").addEventListener("click", () => {
+      document.getElementById("dmc-card").classList.add("hidden");
+      document.getElementById("result-search-form").reset();
+      document.getElementById("inp-student-id").focus();
+    });
+
+    const adminModal = document.getElementById("admin-modal");
+    document.getElementById("open-admin-btn").addEventListener("click", () => {
+      document.getElementById("admin-feedback").innerHTML = "";
+      adminModal.classList.remove("hidden");
+    });
+    document.getElementById("close-admin-btn").addEventListener("click", () => {
+      adminModal.classList.add("hidden");
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        const target = tab.dataset.tab;
+        document.getElementById("tab-csv").classList.toggle("hidden", target !== "csv");
+        document.getElementById("tab-settings").classList.toggle("hidden", target !== "settings");
+      });
+    });
+
+    function parseCsvRows(csvText) {
+      const lines = csvText.trim().split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length < 2) throw new Error("CSV must have a header row and at least one student row.");
+      const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+      return lines.slice(1).map((line) => {
+        const cols = line.split(",").map((c) => c.trim());
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = cols[idx] ?? ""; });
+        return obj;
+      });
+    }
+
+    document.getElementById("upload-csv-btn").addEventListener("click", async () => {
+      const passkey = document.getElementById("admin-passkey").value.trim();
+      const fileInput = document.getElementById("csv-file-input");
+      const fb = document.getElementById("admin-feedback");
+      fb.innerHTML = "";
+
+      if (!passkey) {
+        fb.innerHTML = `<div class="alert alert-error">Please enter Admin Passkey.</div>`;
+        return;
+      }
+      if (!fileInput.files || fileInput.files.length === 0) {
+        fb.innerHTML = `<div class="alert alert-error">Please select a .csv file first.</div>`;
+        return;
+      }
+
+      try {
+        const rows = parseCsvRows(await fileInput.files[0].text());
+        const res = await callRpc("admin_upload_results", { p_passkey: passkey, p_rows: rows });
+        if (res.status !== "success") {
+          fb.innerHTML = `<div class="alert alert-error">${escapeHtml(res.message)}</div>`;
+          return;
+        }
+        fb.innerHTML = `<div class="alert alert-success">Uploaded/updated ${res.uploaded} student record(s) successfully!</div>`;
+      } catch (err) {
+        fb.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(err.message)}</div>`;
+      }
+    });
+
+    document.getElementById("save-settings-btn").addEventListener("click", async () => {
+      const passkey = document.getElementById("admin-passkey").value.trim();
+      const examTitle = document.getElementById("cfg-exam-title").value.trim();
+      const localDt = document.getElementById("cfg-release-at").value;
+      const isPub = document.getElementById("cfg-is-published").value === "true";
+      const fb = document.getElementById("admin-feedback");
+      fb.innerHTML = "";
+
+      if (!passkey || !localDt) {
+        fb.innerHTML = `<div class="alert alert-error">Passkey and Date/Time are required.</div>`;
+        return;
+      }
+
+      try {
+        const res = await callRpc("admin_update_settings", {
+          p_passkey: passkey,
+          p_exam_title: examTitle,
+          p_release_at: new Date(localDt).toISOString(),
+          p_is_published: isPub
+        });
+        if (res.status !== "success") {
+          fb.innerHTML = `<div class="alert alert-error">${escapeHtml(res.message)}</div>`;
+          return;
+        }
+        fb.innerHTML = `<div class="alert alert-success">Portal settings updated! Syncing...</div>`;
+        await fetchPortalSettings();
+        setTimeout(() => {
+          adminModal.classList.add("hidden");
+        }, 700);
+      } catch (err) {
+        fb.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(err.message)}</div>`;
+      }
+    });
+
+    fetchPortalSettings().catch((err) => {
+      document.getElementById("loading-card").classList.add("hidden");
+      document.getElementById("search-card").classList.remove("hidden");
+      document.getElementById("search-feedback").innerHTML =
+        `<div class="alert alert-error">Connection error: ${escapeHtml(err.message)}</div>`;
+    });
+  </script>
+</body>
+</html>
